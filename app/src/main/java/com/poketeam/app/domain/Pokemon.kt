@@ -36,6 +36,8 @@ data class Pokemon(
     }
     /** Sprite empacotado no APK (tools/baixar_sprites.sh). */
     val sprite: String get() = "file:///android_asset/sprites/$id.png"
+    /** Sprite da espécie base (id = número da dex): reserva para forma sem PNG próprio. */
+    val spriteBase: String get() = "file:///android_asset/sprites/$dex.png"
 
     /** Texto normalizado para busca: sem acento, minúsculo, com número da dex. */
     @Transient
