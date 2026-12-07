@@ -238,13 +238,19 @@ fun SeletorPool(
 
 @Composable
 fun Sprite(p: Pokemon, tamanhoDp: Int) {
+    ImagemSprite(p, Modifier.size(tamanhoDp.dp).background(MaterialTheme.colorScheme.surfaceVariant))
+}
+
+/** PNG do sprite. Forma sem arquivo próprio (ex.: Zygarde Mega) cai no da espécie base em vez de ficar vazia. */
+@Composable
+internal fun ImagemSprite(p: Pokemon, modifier: Modifier) {
+    var modelo by remember(p.id) { mutableStateOf(p.sprite) }
     AsyncImage(
-        model = p.sprite,
+        model = modelo,
         contentDescription = p.nomeCompleto,
         filterQuality = FilterQuality.None, // pixel art nítida ao ampliar
-        modifier = Modifier
-            .size(tamanhoDp.dp)
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+        onError = { if (modelo != p.spriteBase) modelo = p.spriteBase },
+        modifier = modifier,
     )
 }
 

@@ -69,11 +69,9 @@ fun SpriteAnimado(p: Pokemon, tamanhoDp: Int, modifier: Modifier = Modifier, pul
         contentAlignment = Alignment.Center,
     ) {
         if (!gifPronto) {
-            AsyncImage(
-                model = p.sprite,
-                contentDescription = p.nomeCompleto,
-                filterQuality = FilterQuality.None,
-                modifier = Modifier.fillMaxSize().graphicsLayer {
+            ImagemSprite(
+                p,
+                Modifier.fillMaxSize().graphicsLayer {
                     scaleY = escala
                     scaleX = 2f - escala // achata um pouco ao "inspirar", como sprite de jogo
                     transformOrigin = TransformOrigin(0.5f, 0.9f)
