@@ -227,8 +227,8 @@ fun SeletorPool(
             if (aoGerenciar != null) {
                 HorizontalDivider()
                 DropdownMenuItem(
-                    text = { Text("Gerenciar pools…", color = paleta.acento) },
-                    leadingIcon = { Icon(Icons.Default.Edit, null, tint = paleta.acento) },
+                    text = { Text("Gerenciar pools…", color = paleta.acentoTraco) },
+                    leadingIcon = { Icon(Icons.Default.Edit, null, tint = paleta.acentoTraco) },
                     onClick = { aberto = false; aoGerenciar() },
                 )
             }
