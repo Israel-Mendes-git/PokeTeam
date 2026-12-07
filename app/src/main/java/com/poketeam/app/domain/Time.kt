@@ -23,6 +23,10 @@ data class Time(
     }
 }
 
+/** O time como luta: o membro da mesma espécie da [mega] ativa vira a forma Mega (a ordem fica igual). */
+fun List<Pokemon>.comMega(mega: Pokemon?): List<Pokemon> =
+    if (mega == null) this else map { if (it.dex == mega.dex) mega else it }
+
 /** Como o time inteiro se sai contra um tipo de ataque. */
 data class LinhaDefesa(val tipo: Tipo, val fracos: Int, val resistentes: Int, val imunes: Int) {
     /**
