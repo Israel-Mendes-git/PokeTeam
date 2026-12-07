@@ -27,12 +27,16 @@ data class Pokemon(
     val total: Int get() = stats.sum()
 
     /** Nome no jeito do Showdown: "Ninetales-Alola", "Indeedee-F". */
-    val nomeShowdown: String get() = when (forma) {
-        null -> nome
-        "Fêmea" -> "$nome-F"
-        "Macho" -> nome
-        else -> nome + "-" + normalizar(forma).split(' ').filter(String::isNotEmpty)
-            .joinToString("-") { it.replaceFirstChar(Char::uppercase) }
+    val nomeShowdown: String get() {
+        val padrao = when (forma) {
+            null -> nome
+            "Fêmea" -> "$nome-F"
+            "Macho" -> nome
+            else -> nome + "-" + normalizar(forma).split(' ').filter(String::isNotEmpty)
+                .joinToString("-") { it.replaceFirstChar(Char::uppercase) }
+        }
+        // O Showdown grava acento como caractere combinante (NFD): o "é" de Flabébé lá é "e" + U+0301.
+        return java.text.Normalizer.normalize(EXCECOES_SHOWDOWN[padrao] ?: padrao, java.text.Normalizer.Form.NFD)
     }
     /** Sprite empacotado no APK (tools/baixar_sprites.sh). */
     val sprite: String get() = "file:///android_asset/sprites/$id.png"
@@ -43,6 +47,23 @@ data class Pokemon(
 
     companion object {
         val NOMES_STATS = listOf("PS", "Ataque", "Defesa", "At. Esp.", "Def. Esp.", "Velocidade")
+
+        /** Onde a regra de [nomeShowdown] não bate com o nome do Showdown (conferido no pokedex.json dele). */
+        private val EXCECOES_SHOWDOWN = mapOf(
+            "Nidoran♀" to "Nidoran-F",
+            "Nidoran♂" to "Nidoran-M",
+            "Oricorio-Pau" to "Oricorio-Pa'u",
+            "Meowstic-Male-Mega" to "Meowstic-M-Mega",
+            "Zygarde-10-Power-Construct" to "Zygarde-10%",
+            // No Showdown a forma-base do Minior é o Núcleo Vermelho; o Meteoro (a base daqui) é só de
+            // batalha, então os dois saem "Minior".
+            "Minior-Red" to "Minior",
+            "Necrozma-Dusk" to "Necrozma-Dusk-Mane",
+            "Necrozma-Dawn" to "Necrozma-Dawn-Wings",
+            "Ogerpon-Wellspring-Mask" to "Ogerpon-Wellspring",
+            "Ogerpon-Hearthflame-Mask" to "Ogerpon-Hearthflame",
+            "Ogerpon-Cornerstone-Mask" to "Ogerpon-Cornerstone",
+        )
     }
 }
 
