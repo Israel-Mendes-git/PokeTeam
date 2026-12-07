@@ -311,7 +311,7 @@ private fun BuildsDoTime(t: TimeResolvido, builds: Map<Int, List<Build>>, padrao
                             overflow = TextOverflow.Ellipsis)
                     }
                 }
-                if (lista.size > 1) Text("${lista.size} ▸", color = paleta.acento, style = MaterialTheme.typography.labelLarge)
+                if (lista.size > 1) Text("${lista.size} ▸", color = paleta.acentoTraco, style = MaterialTheme.typography.labelLarge)
             }
         }
     }
@@ -413,7 +413,7 @@ private fun VagaOcupada(
 
 @Composable
 private fun VagaVazia(ativa: Boolean, aoClicar: () -> Unit) {
-    val cor = if (ativa) LocalPaleta.current.acento else LocalPaleta.current.sub
+    val cor = if (ativa) LocalPaleta.current.acentoTraco else LocalPaleta.current.sub
     Box(
         Modifier
             .fillMaxWidth()

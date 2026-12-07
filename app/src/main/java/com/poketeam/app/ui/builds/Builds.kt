@@ -42,7 +42,7 @@ fun CartaoBuild(b: Build, modifier: Modifier = Modifier, escolhida: Boolean = fa
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(b.nome.uppercase(), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                Text(if (escolhida) "✓ ${b.formato}" else b.formato, color = if (escolhida) p.acento else p.sub,
+                Text(if (escolhida) "✓ ${b.formato}" else b.formato, color = if (escolhida) p.acentoTraco else p.sub,
                     style = MaterialTheme.typography.labelMedium)
             }
             b.golpes.forEach { opcoes ->

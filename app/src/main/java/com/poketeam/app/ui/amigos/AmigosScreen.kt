@@ -198,7 +198,7 @@ private fun Logado(vm: AmigosViewModel, eu: Treinador, aoAbrirAmigo: (Int) -> Un
         Secao("AMIGOS (${lista.amigos.size})")
         if (lista.amigos.isEmpty()) Text("Mande seu código para os amigos ou digite o deles acima.", color = p.sub,
             style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 16.dp))
-        lista.amigos.forEach { t -> LinhaTreinador(t, aoClicar = { aoAbrirAmigo(t.id) }) { Text("▸", color = p.acento) } }
+        lista.amigos.forEach { t -> LinhaTreinador(t, aoClicar = { aoAbrirAmigo(t.id) }) { Text("▸", color = p.acentoTraco) } }
         if (lista.enviados.isNotEmpty()) {
             Secao("AGUARDANDO RESPOSTA")
             lista.enviados.forEach { t ->

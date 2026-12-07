@@ -81,7 +81,9 @@ fun PokeTeamTema(paleta: Paleta = Paletas.padrao, conteudo: @Composable () -> Un
     val esquema = remember(p) {
         val base = if (p.claro) lightColorScheme() else darkColorScheme()
         base.copy(
-            primary = p.acento, onPrimary = p.textoAcento,
+            // primary vira texto e ícone sobre o painel (TextButton, abas, foco). Onde acentoTraco difere
+            // do acento, o polegar do Switch (onPrimary, sobre o primary) fica com o próprio acento.
+            primary = p.acentoTraco, onPrimary = if (p.acentoTraco == p.acento) p.textoAcento else p.acento,
             primaryContainer = p.acento, onPrimaryContainer = p.textoAcento,
             secondary = p.destaque, onSecondary = p.fundo,
             // Chips marcados e o indicador da barra de abas usam secondaryContainer: precisa saltar aos olhos.
