@@ -74,7 +74,7 @@ class ErroServidor(mensagem: String) : Exception(mensagem)
  */
 class Conta(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
-    private val arquivo = ArquivoJson(File(context.filesDir, "conta.json"), EstadoConta.serializer()) { EstadoConta() }
+    private val arquivo = ArquivoJson(File(context.filesDir, "conta.json"), EstadoConta.serializer(), guardarIlegivel = false) { EstadoConta() }
 
     /** O build tem servidor configurado (config.properties ou Secrets do GitHub)? */
     val disponivel: Boolean = BuildConfig.SERVIDOR.isNotBlank()
