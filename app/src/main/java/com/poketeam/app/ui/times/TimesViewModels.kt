@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import com.poketeam.app.domain.AnaliseTime
 import com.poketeam.app.domain.Pokemon
 import com.poketeam.app.domain.Time
+import com.poketeam.app.domain.comMega
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.flowOn
@@ -38,7 +39,7 @@ import kotlinx.coroutines.launch
  * o membro que mega evolui pela forma Mega (é o que a análise de fraquezas considera).
  */
 data class TimeResolvido(val time: Time, val pokemons: List<Pokemon>, val megaAtiva: Pokemon? = null) {
-    val emBatalha: List<Pokemon> = pokemons.map { p -> if (megaAtiva != null && megaAtiva.dex == p.dex) megaAtiva else p }
+    val emBatalha: List<Pokemon> = pokemons.comMega(megaAtiva)
     val analise: AnaliseTime by lazy { AnaliseTime.de(emBatalha) }
 }
 
@@ -121,7 +122,7 @@ class EditorTimeViewModel(
     val sugestoes: StateFlow<List<Sugestao>> =
         combine(time, pools.ativo, sorteador.regras, sorteador.favoritos, sorteador.configRecomendar) { t, _, _, _, _ ->
             if (t == null) emptyList()
-            else sorteador.paraRecomendar().let { (candidatos, ajustes) -> Sugestoes.para(t.pokemons, candidatos, 6, ajustes) }
+            else sorteador.paraRecomendar().let { (candidatos, ajustes) -> Sugestoes.para(t.pokemons, candidatos, 6, ajustes, mega = t.megaAtiva) }
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     fun adicionar(p: Pokemon) = viewModelScope.launch { esquecerDesfazer(); times.adicionarMembro(id, p.id) }
@@ -160,7 +161,8 @@ class EditorTimeViewModel(
         esquecerDesfazer()
         val t = time.value ?: return@launch
         val (candidatos, ajustes) = sorteador.paraRecomendar()
-        val completo = Sugestoes.completar(t.pokemons, candidatos, ajustes)
+        // Membros como escolhidos (o time grava o base + o campo mega); a Mega só pesa na avaliação.
+        val completo = Sugestoes.completar(t.pokemons, candidatos, ajustes, mega = t.megaAtiva)
         times.atualizar(id) { it.copy(membros = completo.map { p -> p.id }) }
         val faltam = ajustes.tiposObrigatorios - completo.flatMap { it.tipos }.toSet()
         _aviso.value = when {
@@ -223,7 +225,7 @@ class EditorTimeViewModel(
     suspend fun substitutos(indice: Int): Substitutos = withContext(Dispatchers.Default) {
         val t = time.value ?: return@withContext Substitutos(emptyList(), emptyList())
         val (candidatos, ajustes) = sorteador.paraRecomendar()
-        Sugestoes.substitutos(t.pokemons, indice, candidatos, 4, ajustes)
+        Sugestoes.substitutos(t.pokemons, indice, candidatos, 4, ajustes, mega = t.megaAtiva)
     }
 
     fun trocar(indice: Int, p: Pokemon) = viewModelScope.launch {

@@ -72,14 +72,17 @@ object Sugestoes {
     /**
      * Completa o time vaga por vaga com a melhor sugestão de cada momento.
      * Time vazio começa pelo melhor candidato isolado (forte, do formato, favorito, tipo obrigatório).
+     * A [mega] ativa só entra na avaliação: a lista devolvida traz os membros como escolhidos.
      */
-    fun completar(time: List<Pokemon>, candidatos: List<Pokemon>, ajustes: AjustesSugestao = AjustesSugestao()): List<Pokemon> {
+    fun completar(
+        time: List<Pokemon>, candidatos: List<Pokemon>, ajustes: AjustesSugestao = AjustesSugestao(), mega: Pokemon? = null,
+    ): List<Pokemon> {
         val atual = time.toMutableList()
         if (atual.isEmpty()) {
             candidatos.maxByOrNull { notaSozinho(it, ajustes) }?.let { atual += it } ?: return atual
         }
         while (atual.size < Time.MAXIMO) {
-            val proximo = para(atual, candidatos, 1, ajustes).firstOrNull()?.pokemon ?: break
+            val proximo = para(atual, candidatos, 1, ajustes, mega).firstOrNull()?.pokemon ?: break
             atual += proximo
         }
         return atual
@@ -97,24 +100,29 @@ object Sugestoes {
      * Os [quantos] melhores de [candidatos] para entrar em [time].
      * Prioridade: tipo obrigatório que falta; menos fraquezas graves no time resultante; quantas
      * fraquezas do time ele segura; tipos ainda sem cobertura de STAB; força, formato e favoritos.
+     * Com [mega] ativa, fraquezas e cobertura usam a forma Mega, como na análise do time.
      */
-    fun para(time: List<Pokemon>, candidatos: List<Pokemon>, quantos: Int = 6, ajustes: AjustesSugestao = AjustesSugestao()): List<Sugestao> {
+    fun para(
+        time: List<Pokemon>, candidatos: List<Pokemon>, quantos: Int = 6, ajustes: AjustesSugestao = AjustesSugestao(), mega: Pokemon? = null,
+    ): List<Sugestao> {
         if (time.isEmpty() || time.size >= Time.MAXIMO) return emptyList()
-        return pontuar(time, candidatos, ajustes).sortedByDescending { it.first }.take(quantos).map { it.second }.toList()
+        return pontuar(time, candidatos, ajustes, mega).sortedByDescending { it.first }.take(quantos).map { it.second }.toList()
     }
 
     /**
      * Substitutos para o membro [indice]: quem melhor ocupa a vaga no time sem ele, com vantagem
      * para quem tem tipo em comum (troca "parecida") e total de stats perto do original.
+     * A [mega] ativa vale para o resto do time; se quem sai é o membro dela, ela sai junto.
      */
     fun substitutos(
         time: List<Pokemon>, indice: Int, candidatos: List<Pokemon>, quantos: Int = 4, ajustes: AjustesSugestao = AjustesSugestao(),
+        mega: Pokemon? = null,
     ): Substitutos {
         val sai = time.getOrNull(indice) ?: return Substitutos(emptyList(), emptyList())
         val resto = time.filterIndexed { i, _ -> i != indice }
         val semEle = candidatos.filter { it.dex != sai.dex }
         val pontuados = (if (resto.isEmpty()) semEle.asSequence().map { notaSozinho(it, ajustes) to Sugestao(it, emptyList(), emptyList()) }
-        else pontuar(resto, semEle, ajustes)).toList()
+        else pontuar(resto, semEle, ajustes, mega)).toList()
         // Parecidos: tipo em comum com quem sai; entre eles, quem encaixa melhor e tem total de stats perto.
         val parecidos = pontuados.filter { (_, s) -> s.pokemon.tipos.any { it in sai.tipos } }
             .sortedByDescending { (nota, s) ->
@@ -126,8 +134,10 @@ object Sugestoes {
         return Substitutos(parecidos, paraOTime)
     }
 
-    private fun pontuar(time: List<Pokemon>, candidatos: List<Pokemon>, ajustes: AjustesSugestao): Sequence<Pair<Int, Sugestao>> {
-        val antes = AnaliseTime.de(time)
+    /** Regras de espécie e de tipo olham os membros como escolhidos (igual ao Sorteio); fraquezas e cobertura, o time com a [mega]. */
+    private fun pontuar(time: List<Pokemon>, candidatos: List<Pokemon>, ajustes: AjustesSugestao, mega: Pokemon?): Sequence<Pair<Int, Sugestao>> {
+        val emBatalha = time.comMega(mega)
+        val antes = AnaliseTime.de(emBatalha)
         val problemasAntes = antes.problemas.map { it.tipo }.toSet()
         // Tipos de ataque em que o time tem mais fracos do que quem segura.
         val pontosFracos = antes.defesa.filter { it.fracos > it.resistentes + it.imunes }.map { it.tipo }
@@ -139,7 +149,7 @@ object Sugestoes {
             .filter { it.dex !in dexNoTime }
             .filter { c -> !ajustes.semTipoRepetido || c.tipos.none { it != ajustes.tipoLivre && it in tiposNoTime } }
             .map { c ->
-                val depois = AnaliseTime.de(time + c)
+                val depois = AnaliseTime.de(emBatalha + c)
                 val problemasDepois = depois.problemas.map { it.tipo }.toSet()
                 val segura = pontosFracos.count { TabelaDeTipos.multiplicador(it, c.tipos) < 1.0 }
                 val coberturaNova = antes.semCoberturaStab.count { d -> c.tipos.any { TabelaDeTipos.multiplicador(it, d) > 1.0 } }
